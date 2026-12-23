@@ -1,0 +1,11 @@
+export type User = { id: string; username: string; role: 'COORDINATOR' | 'STAFF'; staffId: string | null };
+export type Staff = { id: string; staffCode: string; name: string; email: string; active: boolean; maxDuties: number; maxHours: number | null; availability: { id: string; startsAt: string; endsAt: string }[]; user?: { username: string } | null };
+export type Room = { id: string; name: string; description: string };
+export type ExamSession = { id: string; courseCode: string; courseName: string; startsAt: string; endsAt: string; requirements: { id: string; roomId: string; requiredCount: number; room: Room }[] };
+export type Duty = { id: string; requirementId: string; slot: number; staffId: string | null; staffName: string | null; staffCode: string | null; courseCode: string; courseName: string; roomName: string; startsAt: string; endsAt: string; vacancyReasons: string[] };
+export type Workload = { staffId: string; staffName: string; staffCode: string; dutyCount: number; totalHours: number };
+export type Draft = { id: string; revision: number; sourceVersionId: string | null; published: boolean; stale: boolean; assignments: Duty[]; workloads: Workload[] };
+export type Version = { id: string; version: number; publishedAt: string; publishedBy: string; reason: string; vacancyCount: number; dutyCount: number };
+export type Published = Version & { assignments: Duty[]; workloads: Workload[] };
+export type AuditChange = { requirementId: string; slot: number; type: 'ADDED' | 'REMOVED' | 'UPDATED'; previousStaffId: string | null; staffId: string | null; before: Omit<Duty, 'id'> | null; after: Omit<Duty, 'id'> | null };
+export type Audit = { id: string; action: string; createdAt: string; actorId: string; actorUsername: string; versionId: string; details: { changedStaffIds?: string[]; changes?: AuditChange[]; sourceDraftRevision?: number; parentVersionId?: string | null } };
