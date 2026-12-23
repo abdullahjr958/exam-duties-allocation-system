@@ -1,0 +1,16 @@
+{
+  "name": "@exam/testing-ci",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run tests",
+    "test:integration": "node scripts/integration.mjs",
+    "benchmark": "tsx scripts/benchmark.ts"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.0",
+    "@types/supertest": "^6.0.2",
+    "socket.io-client": "^4.8.1"
+  }
+}

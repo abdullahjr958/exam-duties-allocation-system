@@ -1,0 +1,44 @@
+{
+  "name": "exam-duties-allocation-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "database",
+    "backend",
+    "frontend",
+    "testing-ci"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB \"npm run dev -w @exam/backend\" \"npm run dev -w @exam/frontend\"",
+    "db:generate": "npm run generate -w @exam/database",
+    "db:migrate": "dotenv -e .env -- npm run migrate -w @exam/database",
+    "db:seed": "dotenv -e .env -- npm run seed -w @exam/database",
+    "db:studio": "dotenv -e .env -- npm run studio -w @exam/database",
+    "test": "vitest run",
+    "test:integration": "node testing-ci/scripts/integration.mjs",
+    "lint": "eslint .",
+    "typecheck": "npm run build -w @exam/database && npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @exam/database && npm run build -w @exam/backend && npm run build -w @exam/frontend",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "setup": "npm run db:generate && npm run build -w @exam/database",
+    "configure": "node backend/scripts/configure.mjs",
+    "benchmark": "npm run benchmark -w @exam/testing-ci"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@types/node": "^22.15.0",
+    "concurrently": "^9.1.2",
+    "dotenv-cli": "^8.0.0",
+    "eslint": "^9.25.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.30.0",
+    "vitest": "5.1.2",
+    "tsx": "^4.19.3"
+  }
+}

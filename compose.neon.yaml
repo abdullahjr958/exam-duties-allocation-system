@@ -1,0 +1,12 @@
+# Use: docker compose -f compose.neon.yaml up --build
+# Configure DATABASE_URL and DIRECT_URL in .env with the intended Neon branch.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3001:3001"

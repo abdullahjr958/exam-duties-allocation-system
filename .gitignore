@@ -1,0 +1,32 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.superpowers/
+.local/
+playwright-report/
+test-results/
+.playwright-mcp/
+*.tsbuildinfo
+
+# Private team handoff and original proposal (keep locally).
+/TEAM-GITHUB-VERCEL-GUIDE.md
+/Exam Duties Allocation System Proposal.docx
+~$*.docx
+
+# Local deployment, editor and agent working files.
+.vercel/
+.idea/
+/.agents/
+/.codex/
+/docs/superpowers/
+/docs/implementation-log.md
+/frontend/IMPLEMENTATION.md
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
