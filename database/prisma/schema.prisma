@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  COORDINATOR
+  STAFF
+}
+
+model User {
+  id           String @id @default(cuid())
+  username     String @unique
+  passwordHash String
+  role         Role
+  active       Boolean @default(true)
+  staffId      String? @unique
+  staff        Staff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  publications PublishedVersion[]
+  audits       AuditEntry[]
+}
+
+model Staff {
+  id           String @id @default(cuid())
+  staffCode    String @unique
+  name         String
+  email        String @unique
+  active       Boolean @default(true)
+  maxDuties    Int
+  maxHours     Float?
+  user         User?
+  availability AvailabilityWindow[]
+  assignments  DraftAssignment[]
+  duties       PublishedDuty[]
+}
+
+model AvailabilityWindow {
+  id       String @id @default(cuid())
+  staffId  String
+  staff    Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+  @@index([staffId, startsAt, endsAt])
+}
+
+model Room {
+  id           String @id @default(cuid())
+  name         String @unique
+  description  String @default("")
+  requirements RoomRequirement[]
+}
+
+model ExamSession {
+  id           String @id @default(cuid())
+  courseCode   String
+  courseName   String
+  startsAt     DateTime @db.Timestamptz(3)
+  endsAt       DateTime @db.Timestamptz(3)
+  requirements RoomRequirement[]
+  @@index([startsAt, endsAt])
+}
+
+model RoomRequirement {
+  id            String @id @default(cuid())
+  sessionId     String
+  session       ExamSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  roomId        String
+  room          Room @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  requiredCount Int
+  assignments   DraftAssignment[]
+  @@unique([sessionId, roomId])
+}
+
+model SystemState {
+  id           String @id @default("current")
+  dataRevision Int @default(0)
+}
+
+model DraftRoster {
+  id                    String @id @default("current")
+  revision              Int @default(1)
+  sourceDataRevision    Int
+  sourceVersionId       String?
+  lastPublishedRevision Int?
+  assignments           DraftAssignment[]
+}
+
+model DraftAssignment {
+  id             String @id @default(cuid())
+  draftId        String @default("current")
+  draft          DraftRoster @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  requirementId  String
+  requirement    RoomRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  slot           Int
+  staffId        String?
+  staff          Staff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  vacancyReasons String[] @default([])
+  @@unique([draftId, requirementId, slot])
+  @@index([staffId])
+}
+
+model PublishedVersion {
+  id                  String @id @default(cuid())
+  version             Int @unique
+  publishedAt         DateTime @default(now()) @db.Timestamptz(3)
+  publisherId         String
+  publisher           User @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  publishedBy         String
+  reason              String
+  sourceDraftRevision Int @unique
+  parentVersionId     String?
+  vacancyCount        Int
+  dutyCount           Int
+  duties              PublishedDuty[]
+  audits              AuditEntry[]
+}
+
+model PublishedDuty {
+  id             String @id @default(cuid())
+  versionId      String
+  version        PublishedVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  requirementId  String
+  slot           Int
+  staffId        String?
+  staff          Staff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  staffName      String?
+  staffCode      String?
+  courseCode     String
+  courseName     String
+  roomName       String
+  startsAt       DateTime @db.Timestamptz(3)
+  endsAt         DateTime @db.Timestamptz(3)
+  vacancyReasons String[] @default([])
+  @@unique([versionId, requirementId, slot])
+  @@index([staffId, versionId])
+}
+
+model AuditEntry {
+  id            String @id @default(cuid())
+  actorId       String
+  actor         User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  actorUsername String
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  action        String
+  versionId     String
+  version       PublishedVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  details       Json
+  @@index([versionId])
+}
+
+// Temporary transport attachments; published rosters and audit history remain immutable.
+model SocketIoAttachment {
+  id        BigInt   @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  payload   Bytes
+  @@index([createdAt])
+  @@map("socket_io_attachments")
+}
